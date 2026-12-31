@@ -1,6 +1,6 @@
 {
   "name": "fit-filename",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fit a filename into a UTF-8 byte limit. Keep the extension, prefix and counter intact, with room for temporary files. Zero dependencies.",
   "keywords": [
     "filename",
@@ -54,6 +54,7 @@
     "test:pack": "node scripts/pack.mjs",
     "test:web": "node scripts/web.mjs",
     "benchmark": "node bench/run.mjs",
+    "benchmark:variable": "node bench/variable.mjs",
     "benchmark:memory": "node bench/memory.mjs",
     "check": "npm test && npm run test:types && npm run test:integrations && npm run test:pack",
     "prepublishOnly": "npm run check"
@@ -64,6 +65,7 @@
     "@xhmikosr/downloader": "16.3.1",
     "esbuild": "0.28.2",
     "filenamify": "7.0.3",
+    "fit-filename-previous": "npm:fit-filename@0.1.0",
     "minimal-utf8-truncate": "1.0.1",
     "nodejs-file-downloader": "4.13.0",
     "playwright": "1.66.1",

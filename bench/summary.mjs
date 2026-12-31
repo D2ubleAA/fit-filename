@@ -30,6 +30,7 @@ for (const [i, fixture] of first.report.entries()) {
   }
   const [fit, ...others] = eligible
   assert.equal(fit.name, 'fit-filename')
-  const fastest = others.sort((a, b) => a.ns - b.ns)[0]
-  console.log(fixture.id, fit.ns, 'vs', fastest.ns, fastest.name, (fastest.ns / fit.ns).toFixed(3) + 'x')
+  const previous = others.find(x => x.name === '0.1.0')
+  const fastest = others.filter(x => x !== previous).sort((a, b) => a.ns - b.ns)[0]
+  console.log(fixture.id, fit.ns, 'vs', fastest.ns, fastest.name, (fastest.ns / fit.ns).toFixed(3) + 'x', previous ? '0.1.0 at ' + previous.ns : '')
 }
