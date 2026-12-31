@@ -1,0 +1,78 @@
+{
+  "node": "v22.24.0",
+  "platform": "win32",
+  "results": [
+    {
+      "mode": "control",
+      "heap": 36160,
+      "rss": 172032,
+      "external": 4
+    },
+    {
+      "mode": "control",
+      "heap": 36160,
+      "rss": 139264,
+      "external": 4
+    },
+    {
+      "mode": "control",
+      "heap": 36160,
+      "rss": 139264,
+      "external": 4
+    },
+    {
+      "mode": "slice",
+      "heap": 33561920,
+      "rss": 35799040,
+      "external": 4
+    },
+    {
+      "mode": "slice",
+      "heap": 33561920,
+      "rss": 35852288,
+      "external": 4
+    },
+    {
+      "mode": "slice",
+      "heap": 33561920,
+      "rss": 35819520,
+      "external": 4
+    },
+    {
+      "mode": "encodeInto",
+      "heap": 33561936,
+      "rss": 35848192,
+      "external": 4
+    },
+    {
+      "mode": "encodeInto",
+      "heap": 33561936,
+      "rss": 35864576,
+      "external": 4
+    },
+    {
+      "mode": "encodeInto",
+      "heap": 33561936,
+      "rss": 35864576,
+      "external": 4
+    },
+    {
+      "mode": "fit-filename",
+      "heap": 42520,
+      "rss": 208896,
+      "external": 4
+    },
+    {
+      "mode": "fit-filename",
+      "heap": 42520,
+      "rss": 172032,
+      "external": 4
+    },
+    {
+      "mode": "fit-filename",
+      "heap": 42520,
+      "rss": 184320,
+      "external": 4
+    }
+  ]
+}

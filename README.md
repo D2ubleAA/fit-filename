@@ -60,24 +60,42 @@ Validate path separators and reserved names separately. Two titles can shorten t
 
 ## Performance
 
-We tested ten npm packages and two native controls on a Ryzen 9 9900X. `fit-filename` had the lowest median time in **32 of 32** comparisons. Each cell shows the time taken by the fastest alternative that produced exactly the same filenames, divided by the time taken by `fit-filename`. Higher is better.
+### A different upload ID on every call
+
+The old version copied every new ID into a one-entry cache. With a different ID for each file, those copies were wasted. Version 0.1.1 samples cache writes and still counts the bytes of every new ID.
+
+Here is the median time in nanoseconds to assemble one filename with a changing 38-byte prefix, a 251-byte ASCII title and `.txt`. Lower is better. The native control uses `TextEncoder.encodeInto` with a shared buffer.
+
+| System · Node | 0.1.0 | 0.1.1 | Reused buffer |
+| --- | ---: | ---: | ---: |
+| Windows · 22 | 444.5 | **86.7** | 145.1 |
+| Windows · 24 | 489.2 | **128.7** | 156.5 |
+| Windows · 26 | 423.7 | **106.7** | 127.9 |
+| Linux · 24 | 417.9 | **95.8** | 123.0 |
+
+### How the other cases compare
+
+We tested ten npm packages and two native controls on one Ryzen 9 9900X. `fit-filename` had the lowest median among those alternatives in **32 of 32** original cases and **12 of 12** additional cases. The table divides the fastest eligible alternative’s time by ours. A value of 1.25× means the alternative took 25% longer.
 
 | Title / Node.js | Windows · 22 | Windows · 24 | Windows · 26 | Linux · 24 |
 | --- | ---: | ---: | ---: | ---: |
-| Short report | 1.46× | 1.19× | 1.14× | 1.39× |
-| ASCII archive | 1.98× | 1.39× | 1.35× | 1.74× |
-| Cache key | 1.94× | 1.29× | 1.32× | 1.66× |
-| Accented title | 1.88× | 1.40× | 1.37× | 1.77× |
-| Chinese title | 1.13× | 1.18× | 1.10× | 1.19× |
-| Emoji | 1.13× | 1.06× | 1.10× | 1.07× |
-| Upload ID | 1.14× | 1.11× | 1.90× | 1.16× |
-| 256 KiB title | 1.55× | 1.16× | 1.19× | 1.25× |
+| Short report | 1.39× | 1.18× | 1.14× | 1.41× |
+| ASCII archive | 2.09× | 1.33× | 1.28× | 1.58× |
+| Cache key | 2.06× | 1.32× | 1.27× | 1.59× |
+| Accented title | 1.98× | 1.43× | 1.43× | 1.63× |
+| Chinese title | 1.24× | 1.20× | 1.20× | 1.26× |
+| Emoji | 1.23× | 1.14× | 1.08× | 1.13× |
+| Upload ID, fixed | 1.23× | 1.31× | 1.88× | 1.29× |
+| 256 KiB title | 1.66× | 1.19× | 1.19× | 1.43× |
+| Copy 9, fixed | 1.99× | 1.36× | 1.31× | 1.47× |
+| Changing counter | 1.90× | 1.19× | 1.24× | 1.24× |
+| Changing upload ID | 1.67× | 1.22× | 1.20× | 1.28× |
 
-Each batch uses the same fixed parts for 16 different titles. Changing the ID or extension on every call removes the benefit of the one-entry cache. Small differences can change between runs.
+The first eight rows reuse the same prefix and suffix within each batch. The last three rotate through 256 inputs. We require identical filenames before timing a method. We also included 0.1.0 as a baseline in each run. It was ahead by 0.2 to 6.8 ns in eight cases. These measurements cover filename construction on one machine. Small margins can change between runs.
 
-The browser module is **838 bytes** after minification and gzip. In a separate Node 24 test on Windows, keeping 128 short filenames derived from 256 KiB titles retained **43.2 KiB** of JS heap. Plain `slice` retained **32.0 MiB** on the same inputs.
+The browser module is **841 bytes** minified and gzipped. On Windows with Node 24, keeping 128 short filenames derived from 256 KiB titles retained **47.4 KiB** of JS heap. Plain `slice` retained **32.0 MiB** on the same inputs.
 
-[Measurements, raw samples and reproduction steps](https://github.com/D2ubleAA/fit-filename/blob/main/PERFORMANCE.md)
+[Results including the previous version, raw samples and reproduction steps](https://github.com/D2ubleAA/fit-filename/blob/v0.1.1/PERFORMANCE.md)
 
 ## Compatibility
 

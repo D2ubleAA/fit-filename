@@ -1,0 +1,78 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "results": [
+    {
+      "mode": "control",
+      "heap": 47920,
+      "rss": 0,
+      "external": 4
+    },
+    {
+      "mode": "control",
+      "heap": 47920,
+      "rss": -118784,
+      "external": 4
+    },
+    {
+      "mode": "control",
+      "heap": 47920,
+      "rss": -4096,
+      "external": 4
+    },
+    {
+      "mode": "slice",
+      "heap": 33573680,
+      "rss": 35389440,
+      "external": 4
+    },
+    {
+      "mode": "slice",
+      "heap": 33561928,
+      "rss": 35586048,
+      "external": 4
+    },
+    {
+      "mode": "slice",
+      "heap": 33561928,
+      "rss": 35389440,
+      "external": 4
+    },
+    {
+      "mode": "encodeInto",
+      "heap": 33561944,
+      "rss": 35586048,
+      "external": 4
+    },
+    {
+      "mode": "encodeInto",
+      "heap": 33561944,
+      "rss": 35389440,
+      "external": 4
+    },
+    {
+      "mode": "encodeInto",
+      "heap": 33561944,
+      "rss": 35389440,
+      "external": 4
+    },
+    {
+      "mode": "fit-filename",
+      "heap": 48528,
+      "rss": 65536,
+      "external": 4
+    },
+    {
+      "mode": "fit-filename",
+      "heap": 48528,
+      "rss": 0,
+      "external": 4
+    },
+    {
+      "mode": "fit-filename",
+      "heap": 48528,
+      "rss": 65536,
+      "external": 4
+    }
+  ]
+}
