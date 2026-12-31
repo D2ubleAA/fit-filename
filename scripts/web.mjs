@@ -9,6 +9,12 @@ const [file] = buildSync({
 }).outputFiles
 const src = 'data:text/javascript;base64,' + Buffer.from(file.contents).toString('base64')
 const fixtures = cases.map(([, title, options]) => [title, options, reference(title, options)])
+for (let i = 0; i < 512; i++) {
+  const title = 'x'.repeat(i % 40) + '🎯文'.repeat(80)
+  const prefix = ['a_', 'é_', '文_', '🌍'][i & 3] + String(i).padStart(36, '0')
+  const options = { prefix, suffix: ' (' + (i + 2) + ').mkv', reserveBytes: i % 11 }
+  fixtures.push([title, options, reference(title, options)])
+}
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {

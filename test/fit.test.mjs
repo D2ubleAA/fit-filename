@@ -112,3 +112,25 @@ test('changed or reentrant options take effect immediately', () => {
   }
   compare('b'.repeat(400), { get prefix() { fitFilename('x', opts); return 'é-' } })
 })
+
+test('rotating fixed parts never reuse a stale byte count or retain an invalid value', () => {
+  const title = '文🎯'.repeat(100)
+  const opts = { prefix: '', suffix: '.txt', maxBytes: 255, reserveBytes: 0 }
+  for (let i = 0; i < 1024; i++) {
+    // All four prefixes have the same number of UTF-16 units.
+    opts.prefix = ['a_', 'é_', '文_', '🌍'][i & 3] + String(i).padStart(36, '0')
+    opts.suffix = ' (' + (i + 2) + ').mkv'
+    opts.reserveBytes = i % 11
+    compare(title, opts)
+    compare(title, opts)
+    if (i % 7 === 0) {
+      for (const part of ['prefix', 'suffix']) {
+        assert.throws(() => fitFilename(title, { ...opts, [part]: 'a'.repeat(37) + '\ud800' }), RangeError)
+      }
+    }
+  }
+
+  for (let i = 0; i < 270; i++) compare(title, opts)
+  const size = Buffer.byteLength(opts.prefix + opts.suffix) + opts.reserveBytes
+  for (const extra of [0, 3, 5, 6, 7, 42]) compare(title, { ...opts, maxBytes: size + extra })
+})
