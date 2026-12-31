@@ -41,7 +41,8 @@ try {
   }).outputFiles
   const size = { min: js.contents.length, gzip: gzipSync(js.contents, { level: 9 }).length, tar: packed.size }
   console.log(target, size, installed.integrity)
-  assert.ok(size.gzip <= 800, 'Browser bundle exceeds its byte budget')
+  // The bounded-slice path for older Node versions adds 39 compressed bytes.
+  assert.ok(size.gzip <= 850, 'Browser bundle exceeds its byte budget')
   if (process.argv.includes('--downloads')) {
     const clients = ['nodejs-file-downloader', '@xhmikosr/downloader'].map(name => name + '@' + manifest.devDependencies[name])
     npm(consumer, 'install', '--ignore-scripts', '--no-fund', '--no-audit', '--save-dev', ...clients)

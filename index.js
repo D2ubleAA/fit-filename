@@ -1,7 +1,10 @@
 const encoder = new TextEncoder()
-const scratch = new Uint8Array(512)
-let view = scratch
 const measure = globalThis.Buffer?.byteLength
+
+// Older Node releases measure a bounded ASCII slice faster than they
+// encode it. They never need the extra 512-byte buffer.
+const scratch = parseInt(globalThis.process?.versions?.node) < 24 ? null : new Uint8Array(512)
+let view = scratch
 
 function bytes(text) {
   return text.isWellFormed() ? (measure ? measure(text) : encoder.encode(text).length) : Infinity
@@ -11,9 +14,12 @@ function bytes(text) {
 // Keep one bounded destination and reuse its view for equal limits.
 function cut(text, left) {
   if (text.length * 3 <= left) return text.toWellFormed()
+  // Each UTF-16 unit needs at least one byte. A pair straddling this
+  // boundary cannot fit, even if every preceding character is ASCII.
+  if (!scratch || left > 512) text = text.slice(0, left)
   let end = 0
 
-  if (text.length > left && left <= 512) {
+  if (text.length > left) {
     if (view.length !== left) view = scratch.subarray(0, left)
     const result = encoder.encodeInto(text, view)
     end = result.read
@@ -21,7 +27,7 @@ function cut(text, left) {
     left -= result.written
     // Some encoders stop early. Inspect any remaining capacity below.
     text = text.slice(0, end + left).toWellFormed()
-  } else if (measure && text.length <= left && text.charCodeAt(text.length - 1) < 2048) {
+  } else if (measure && text.charCodeAt(text.length - 1) < 2048) {
     // When the whole title nearly fits, counting once and walking back is cheaper.
     left -= measure(text)
     text = text.toWellFormed()

@@ -91,6 +91,19 @@ test('very long inputs, small filesystems, BOM and view boundaries', () => {
   }
 })
 
+test('fixed parts can exceed the cache capacity and the budget can change', () => {
+  const title = '東文朝星'.repeat(100)
+  for (const prefix of ['a'.repeat(511), 'a'.repeat(512), '文'.repeat(171), '🌍'.repeat(128)]) {
+    const suffix = '_2.zip'
+    const fixed = Buffer.byteLength(prefix + suffix)
+    for (const extra of [50, 3, 0, 40, 2, 4]) compare(title, { prefix, suffix, maxBytes: fixed + extra })
+  }
+  for (const extra of [4, 3, 50, 513, 15, 16, 512]) {
+    const stem = 'x'.repeat(extra - 1) + '🍋' + 'y'.repeat(1600)
+    compare(stem, { maxBytes: extra })
+  }
+})
+
 test('changed or reentrant options take effect immediately', () => {
   const opts = { prefix: '1', suffix: '.txt', maxBytes: 12 }
   for (const prefix of ['a','🍋','a','文','']) {
