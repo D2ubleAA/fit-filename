@@ -26,8 +26,10 @@ if (!mode) {
   const encoder = new TextEncoder()
   const scratch = new Uint8Array(251)
   const names = []
+  // Use two printable ASCII units so that all 128 titles have the same byte cost.
+  const mark = i => buf.writeUInt32BE(0x41414141 + (i >> 4) * 256 + (i & 15))
   function one(i) {
-    buf.writeUInt32BE(i + 0x41414141)
+    mark(i)
     const input = buf.toString('latin1')
     if (mode === 'fit-filename') return fitFilename(input, { suffix: '.txt' })
     if (mode === 'encodeInto') return input.slice(0, encoder.encodeInto(input, scratch).read) + '.txt'
@@ -41,7 +43,7 @@ if (!mode) {
   global.gc()
   const after = process.memoryUsage()
   for (let i = 0; i < names.length; i++) {
-    buf.writeUInt32BE(i + 0x41414141)
+    mark(i)
     assert.equal(names[i], buf.toString('latin1', 0, 251) + '.txt')
   }
   console.log(JSON.stringify({

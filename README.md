@@ -37,7 +37,7 @@ Buffer.byteLength(filename)               // 246
 Buffer.byteLength(filename + '.download') // 255
 ```
 
-The [download tests](https://github.com/D2ubleAA/fit-filename/blob/main/integration/downloads.test.mjs) use a local HTTP server and check the saved filename and file contents. With `nodejs-file-downloader`, the adjustment happens in `onBeforeSave`. With `@xhmikosr/downloader`, the caller already knows the title and supplies `filename`.
+The [download tests](https://github.com/D2ubleAA/fit-filename/blob/main/integration/downloads.test.mjs) use a local HTTP server and check the saved filename and file contents. With `nodejs-file-downloader`, the adjustment happens in `onBeforeSave`, after the client chooses a copy number. The test keeps `_2.pdf` intact and checks that the original file is untouched. With `@xhmikosr/downloader`, the caller already knows the title and supplies `filename`.
 
 ## API
 
@@ -60,12 +60,27 @@ Validate path separators and reserved names separately. Two titles can shorten t
 
 ## Performance
 
-Run `npm run benchmark` in the repository to compare complete filenames.
+We tested ten npm packages and two native controls on a Ryzen 9 9900X. `fit-filename` had the lowest median time in **32 of 32** comparisons. Each cell shows the time taken by the fastest alternative that produced exactly the same filenames, divided by the time taken by `fit-filename`. Higher is better.
+
+| Title / Node.js | Windows · 22 | Windows · 24 | Windows · 26 | Linux · 24 |
+| --- | ---: | ---: | ---: | ---: |
+| Short report | 1.46× | 1.19× | 1.14× | 1.39× |
+| ASCII archive | 1.98× | 1.39× | 1.35× | 1.74× |
+| Cache key | 1.94× | 1.29× | 1.32× | 1.66× |
+| Accented title | 1.88× | 1.40× | 1.37× | 1.77× |
+| Chinese title | 1.13× | 1.18× | 1.10× | 1.19× |
+| Emoji | 1.13× | 1.06× | 1.10× | 1.07× |
+| Upload ID | 1.14× | 1.11× | 1.90× | 1.16× |
+| 256 KiB title | 1.55× | 1.16× | 1.19× | 1.25× |
+
+Each batch uses the same fixed parts for 16 different titles. Changing the ID or extension on every call removes the benefit of the one-entry cache. Small differences can change between runs.
+
+The browser module is **838 bytes** after minification and gzip. In a separate Node 24 test on Windows, keeping 128 short filenames derived from 256 KiB titles retained **43.2 KiB** of JS heap. Plain `slice` retained **32.0 MiB** on the same inputs.
 
 [Measurements, raw samples and reproduction steps](https://github.com/D2ubleAA/fit-filename/blob/main/PERFORMANCE.md)
 
 ## Compatibility
 
-Zero runtime dependencies. Includes TypeScript declarations. Node.js 20.19 or 22.12 and later can also use `const { fitFilename } = require('fit-filename')`. Browsers need `TextEncoder.encodeInto`, `String.prototype.isWellFormed` and `String.prototype.toWellFormed`.
+Zero runtime dependencies. Includes TypeScript declarations. CommonJS works on Node.js 20.19.x and Node.js 22.12 or later via `const { fitFilename } = require('fit-filename')`. Browsers need `TextEncoder.encodeInto`, `String.prototype.isWellFormed` and `String.prototype.toWellFormed`.
 
 [ISC license](https://github.com/D2ubleAA/fit-filename/blob/main/LICENSE)
